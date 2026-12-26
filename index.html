@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#185c43">
+  <title>MonoMoney — Monopoly money tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="money.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand" aria-label="MonoMoney">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>MonoMoney</span>
+      </div>
+      <button id="new-game-button" class="button button-ghost hidden" type="button">New game</button>
+    </header>
+
+    <main>
+      <section id="setup-screen" class="setup-screen">
+        <div class="hero">
+          <p class="eyebrow">MONOPOLY NIGHT, SIMPLIFIED</p>
+          <h1>Keep the game moving.<br><span>We’ll mind the money.</span></h1>
+          <p class="hero-copy">One shared tracker for up to four players. No accounts, no setup, no math arguments.</p>
+          <div class="hero-details" aria-label="Features">
+            <span>Live balances</span>
+            <span>Bank transfers</span>
+            <span>Easy undo</span>
+          </div>
+        </div>
+
+        <form id="setup-form" class="setup-card">
+          <div class="setup-card-header">
+            <div>
+              <p class="section-kicker">NEW GAME</p>
+              <h2>Who’s playing?</h2>
+            </div>
+            <span class="player-count-badge">2–4 players</span>
+          </div>
+
+          <div class="setup-options">
+            <label class="field">
+              <span>Players</span>
+              <select id="player-count" name="playerCount">
+                <option value="2" selected>2 players</option>
+                <option value="3">3 players</option>
+                <option value="4">4 players</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Starting cash per player</span>
+              <div class="money-input">
+                <span aria-hidden="true">$</span>
+                <input id="starting-balance" type="number" min="0" step="50" value="1500" inputmode="numeric" required>
+              </div>
+            </label>
+          </div>
+
+          <div id="player-name-fields" class="player-name-fields"></div>
+          <p id="setup-error" class="form-error" role="alert"></p>
+          <button class="button button-primary button-large" type="submit">
+            Start game <span aria-hidden="true">→</span>
+          </button>
+          <p class="privacy-note">Everything stays in this tab. Refreshing starts over.</p>
+        </form>
+      </section>
+
+      <section id="game-screen" class="game-screen hidden">
+        <div class="game-heading">
+          <div>
+            <p class="eyebrow">GAME IN PROGRESS</p>
+            <h1>The bank is open.</h1>
+            <p id="game-subtitle" class="game-subtitle"></p>
+          </div>
+          <div class="game-stats">
+            <div class="stat">
+              <span>Total in play</span>
+              <strong id="total-cash">$0</strong>
+            </div>
+            <div class="stat">
+              <span>Transactions</span>
+              <strong id="transaction-count">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <section class="players-section" aria-labelledby="players-heading">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">BALANCES</p>
+              <h2 id="players-heading">Players</h2>
+            </div>
+            <p>Use a quick action or build a transfer below.</p>
+          </div>
+          <div id="players-grid" class="players-grid"></div>
+        </section>
+
+        <div class="game-layout">
+          <section class="panel transaction-panel" aria-labelledby="transaction-heading">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">MOVE MONEY</p>
+                <h2 id="transaction-heading">New transaction</h2>
+              </div>
+            </div>
+            <form id="transaction-form" autocomplete="off">
+              <div class="transfer-fields">
+                <label class="field">
+                  <span>From</span>
+                  <select id="from-player" required></select>
+                </label>
+                <div class="transfer-arrow" aria-hidden="true">→</div>
+                <label class="field">
+                  <span>To</span>
+                  <select id="to-player" required></select>
+                </label>
+              </div>
+              <label class="field">
+                <span>Amount</span>
+                <div class="money-input money-input-large">
+                  <span aria-hidden="true">$</span>
+                  <input id="transaction-amount" type="number" min="1" step="1" placeholder="0" inputmode="numeric" required>
+                </div>
+              </label>
+              <label class="field">
+                <span>Note <em>optional</em></span>
+                <input id="transaction-note" type="text" maxlength="80" placeholder="Rent, tax, property purchase…">
+              </label>
+              <p id="transaction-error" class="form-error" role="alert"></p>
+              <button class="button button-primary button-large" type="submit">Complete transaction</button>
+            </form>
+          </section>
+
+          <section class="panel ledger-panel" aria-labelledby="ledger-heading">
+            <div class="section-heading ledger-heading">
+              <div>
+                <p class="section-kicker">ACTIVITY</p>
+                <h2 id="ledger-heading">Transaction history</h2>
+              </div>
+              <button id="undo-button" class="button button-small button-ghost" type="button" disabled>Undo last</button>
+            </div>
+            <div id="ledger" class="ledger"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer>No accounts. No ads. Just game night.</footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
