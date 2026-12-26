@@ -1,6 +1,7 @@
 (function () {
   const {
     BANK_ID,
+    FREE_PARKING_ID,
     PLAYER_COLORS,
     createGame,
     getPlayer,
@@ -20,6 +21,7 @@
     newGameButton: document.getElementById('new-game-button'),
     gameSubtitle: document.getElementById('game-subtitle'),
     totalCash: document.getElementById('total-cash'),
+    freeParkingJackpot: document.getElementById('free-parking-jackpot'),
     transactionCount: document.getElementById('transaction-count'),
     playersGrid: document.getElementById('players-grid'),
     transactionForm: document.getElementById('transaction-form'),
@@ -64,7 +66,8 @@
   function populateTransactionSelects() {
     const accounts = [
       ...game.players.map((player) => ({ id: player.id, name: player.name })),
-      { id: BANK_ID, name: 'Bank' }
+      { id: BANK_ID, name: 'Bank' },
+      { id: FREE_PARKING_ID, name: 'Free parking jackpot' }
     ];
 
     for (const select of [elements.fromPlayer, elements.toPlayer]) {
@@ -79,6 +82,22 @@
 
     elements.fromPlayer.value = game.players[0].id;
     elements.toPlayer.value = BANK_ID;
+  }
+
+  function syncTransactionSource() {
+    const isJackpotSource = game && elements.fromPlayer.value === FREE_PARKING_ID;
+    if (isJackpotSource) {
+      if (elements.toPlayer.value === BANK_ID || elements.toPlayer.value === FREE_PARKING_ID) {
+        elements.toPlayer.value = game.players[0].id;
+      }
+      elements.transactionAmount.value = String(game.freeParkingJackpot);
+      elements.transactionAmount.readOnly = true;
+    } else {
+      if (elements.transactionAmount.readOnly) {
+        elements.transactionAmount.value = '';
+      }
+      elements.transactionAmount.readOnly = false;
+    }
   }
 
   function renderPlayers() {
@@ -98,7 +117,8 @@
         <p class="player-balance"></p>
         <div class="player-card-actions">
           <button class="button button-small button-soft" type="button" data-action="pay">Pay bank</button>
-          <button class="button button-small button-soft" type="button" data-action="collect">Collect</button>
+          <button class="button button-small button-soft" type="button" data-action="collect">From bank</button>
+          <button class="button button-small button-soft" type="button" data-action="jackpot">Collect jackpot</button>
         </div>
       `;
       card.querySelector('.player-avatar').textContent = String(index + 1);
@@ -108,17 +128,30 @@
       card.querySelectorAll('button').forEach((button) => {
         button.dataset.playerId = player.id;
       });
+      card.querySelector('[data-action="jackpot"]').disabled = game.freeParkingJackpot === 0;
       elements.playersGrid.append(card);
     });
   }
 
   function accountName(accountId) {
-    return accountId === BANK_ID ? 'Bank' : getPlayer(game, accountId).name;
+    if (accountId === BANK_ID) {
+      return 'Bank';
+    }
+    if (accountId === FREE_PARKING_ID) {
+      return 'Free parking jackpot';
+    }
+    return getPlayer(game, accountId).name;
   }
 
   function transactionTitle(transaction) {
     const fromName = accountName(transaction.fromId);
     const toName = accountName(transaction.toId);
+    if (transaction.fromId === FREE_PARKING_ID) {
+      return `${toName} collected the Free Parking jackpot`;
+    }
+    if (transaction.toId === FREE_PARKING_ID) {
+      return `${fromName} paid the Free Parking jackpot`;
+    }
     if (transaction.fromId === BANK_ID) {
       return `${toName} collected from the bank`;
     }
@@ -153,7 +186,7 @@
       const icon = document.createElement('span');
       icon.className = 'ledger-icon';
       icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = transaction.fromId === BANK_ID ? '↓' : transaction.toId === BANK_ID ? '↑' : '→';
+      icon.textContent = transaction.fromId === BANK_ID || transaction.fromId === FREE_PARKING_ID ? '↓' : transaction.toId === BANK_ID || transaction.toId === FREE_PARKING_ID ? '↑' : '→';
 
       const details = document.createElement('div');
       details.className = 'ledger-details';
@@ -166,10 +199,10 @@
 
       const amount = document.createElement('span');
       amount.className = 'ledger-amount';
-      if (transaction.fromId === BANK_ID) {
+      if (transaction.fromId === BANK_ID || transaction.fromId === FREE_PARKING_ID) {
         amount.classList.add('credit');
         amount.textContent = `+${formatMoney(transaction.amount)}`;
-      } else if (transaction.toId === BANK_ID) {
+      } else if (transaction.toId === BANK_ID || transaction.toId === FREE_PARKING_ID) {
         amount.classList.add('debit');
         amount.textContent = `−${formatMoney(transaction.amount)}`;
       } else {
@@ -184,10 +217,12 @@
   function renderGame() {
     elements.gameSubtitle.textContent = `${game.players.length} players · ${formatMoney(game.startingBalance)} starting cash each`;
     elements.totalCash.textContent = formatMoney(getTotalCash(game));
+    elements.freeParkingJackpot.textContent = formatMoney(game.freeParkingJackpot);
     elements.transactionCount.textContent = String(game.transactions.length);
     elements.undoButton.disabled = undoStack.length === 0;
     renderPlayers();
     renderLedger();
+    syncTransactionSource();
   }
 
   function showToast(message) {
@@ -225,6 +260,9 @@
     }
   });
 
+  elements.fromPlayer.addEventListener('change', syncTransactionSource);
+  elements.toPlayer.addEventListener('change', syncTransactionSource);
+
   elements.playersGrid.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-action]');
     if (!button || !game) {
@@ -233,11 +271,15 @@
     if (button.dataset.action === 'pay') {
       elements.fromPlayer.value = button.dataset.playerId;
       elements.toPlayer.value = BANK_ID;
-    } else {
+    } else if (button.dataset.action === 'collect') {
       elements.fromPlayer.value = BANK_ID;
+      elements.toPlayer.value = button.dataset.playerId;
+    } else {
+      elements.fromPlayer.value = FREE_PARKING_ID;
       elements.toPlayer.value = button.dataset.playerId;
     }
     elements.transactionError.textContent = '';
+    syncTransactionSource();
     elements.transactionAmount.focus();
     elements.transactionForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
@@ -245,20 +287,27 @@
   elements.transactionForm.addEventListener('submit', (event) => {
     event.preventDefault();
     elements.transactionError.textContent = '';
+    const fromId = elements.fromPlayer.value;
+    const toId = elements.toPlayer.value;
     const amount = Number(elements.transactionAmount.value);
+    const isJackpotCollection = fromId === FREE_PARKING_ID;
     try {
       const nextGame = transfer(game, {
-        fromId: elements.fromPlayer.value,
-        toId: elements.toPlayer.value,
+        fromId,
+        toId,
         amount,
         note: elements.transactionNote.value
       });
       undoStack.push(game);
       game = nextGame;
+      if (isJackpotCollection) {
+        elements.fromPlayer.value = game.players[0].id;
+        elements.toPlayer.value = BANK_ID;
+      }
       elements.transactionAmount.value = '';
       elements.transactionNote.value = '';
       renderGame();
-      showToast(`${formatMoney(amount)} transaction complete.`);
+      showToast(isJackpotCollection ? `${formatMoney(amount)} jackpot collected.` : `${formatMoney(amount)} transaction complete.`);
     } catch (error) {
       elements.transactionError.textContent = error.message;
     }

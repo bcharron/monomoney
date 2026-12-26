@@ -1,6 +1,6 @@
 # MonoMoney
 
-A static, pass-and-play money tracker for Monopoly games with two to four players. Track player balances, bank payments, player transfers, and transaction history in one browser tab.
+A static, pass-and-play money tracker for Monopoly games with two to four players. Track player balances, bank payments, player transfers, Free Parking jackpot contributions and collections, and transaction history in one browser tab.
 
 ## Open the app
 
