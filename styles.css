@@ -519,6 +519,10 @@ select:focus-visible {
   gap: 8px;
 }
 
+.player-card-actions [data-action="jackpot"] {
+  grid-column: 1 / -1;
+}
+
 .game-layout {
   display: grid;
   grid-template-columns: minmax(340px, 0.82fr) minmax(0, 1.18fr);
@@ -683,6 +687,19 @@ footer {
 }
 
 @media (max-width: 960px) {
+  .game-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .game-stats {
+    width: 100%;
+  }
+
+  .stat {
+    flex: 1;
+  }
+
   .setup-screen {
     grid-template-columns: 1fr;
     gap: 40px;
