@@ -1,0 +1,12 @@
+{
+  "name": "monomoney",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A static money tracker for Monopoly games with up to four players",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
