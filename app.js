@@ -27,6 +27,9 @@
     transactionForm: document.getElementById('transaction-form'),
     fromPlayer: document.getElementById('from-player'),
     toPlayer: document.getElementById('to-player'),
+    sourceList: document.getElementById('source-list'),
+    destinationList: document.getElementById('destination-list'),
+    amountShortcuts: document.getElementById('amount-shortcuts'),
     transactionAmount: document.getElementById('transaction-amount'),
     transactionNote: document.getElementById('transaction-note'),
     transactionError: document.getElementById('transaction-error'),
@@ -63,29 +66,62 @@
     }
   }
 
-  function populateTransactionSelects() {
-    const accounts = [
-      ...game.players.map((player) => ({ id: player.id, name: player.name })),
-      { id: BANK_ID, name: 'Bank' },
-      { id: FREE_PARKING_ID, name: 'Free parking jackpot' }
+  function getAccounts() {
+    return [
+      ...game.players.map((player) => ({ id: player.id, name: player.name, color: player.color })),
+      { id: BANK_ID, name: 'Bank', color: '#17231f' },
+      { id: FREE_PARKING_ID, name: 'Free parking jackpot', color: '#e9b949' }
     ];
+  }
 
-    for (const select of [elements.fromPlayer, elements.toPlayer]) {
-      select.replaceChildren();
-      for (const account of accounts) {
-        const option = document.createElement('option');
-        option.value = account.id;
-        option.textContent = account.name;
-        select.append(option);
-      }
-    }
-
+  function populateAccountPickers() {
     elements.fromPlayer.value = game.players[0].id;
     elements.toPlayer.value = BANK_ID;
   }
 
+  function renderAccountList(container, side) {
+    const selectedId = side === 'source' ? elements.fromPlayer.value : elements.toPlayer.value;
+    const otherId = side === 'source' ? elements.toPlayer.value : elements.fromPlayer.value;
+    container.replaceChildren();
+
+    for (const account of getAccounts()) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'account-option';
+      button.dataset.accountId = account.id;
+      button.setAttribute('aria-pressed', String(account.id === selectedId));
+      button.disabled = account.id === otherId || (
+        side === 'destination' &&
+        elements.fromPlayer.value === FREE_PARKING_ID &&
+        (account.id === BANK_ID || account.id === FREE_PARKING_ID)
+      );
+
+      const swatch = document.createElement('span');
+      swatch.className = 'account-swatch';
+      swatch.style.backgroundColor = account.color;
+      swatch.setAttribute('aria-hidden', 'true');
+      const name = document.createElement('span');
+      name.className = 'account-name';
+      name.textContent = account.name;
+      const check = document.createElement('span');
+      check.className = 'account-check';
+      check.setAttribute('aria-hidden', 'true');
+      check.textContent = '✓';
+      button.append(swatch, name, check);
+      container.append(button);
+    }
+  }
+
+  function renderAccountPickers() {
+    renderAccountList(elements.sourceList, 'source');
+    renderAccountList(elements.destinationList, 'destination');
+  }
+
   function syncTransactionSource() {
     const isJackpotSource = game && elements.fromPlayer.value === FREE_PARKING_ID;
+    elements.amountShortcuts.querySelectorAll('button').forEach((button) => {
+      button.disabled = Boolean(isJackpotSource);
+    });
     if (isJackpotSource) {
       if (elements.toPlayer.value === BANK_ID || elements.toPlayer.value === FREE_PARKING_ID) {
         elements.toPlayer.value = game.players[0].id;
@@ -223,6 +259,7 @@
     renderPlayers();
     renderLedger();
     syncTransactionSource();
+    renderAccountPickers();
   }
 
   function showToast(message) {
@@ -243,7 +280,7 @@
     elements.setupScreen.classList.add('hidden');
     elements.gameScreen.classList.remove('hidden');
     elements.newGameButton.classList.remove('hidden');
-    populateTransactionSelects();
+    populateAccountPickers();
     renderGame();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -260,8 +297,33 @@
     }
   });
 
-  elements.fromPlayer.addEventListener('change', syncTransactionSource);
-  elements.toPlayer.addEventListener('change', syncTransactionSource);
+  function handleAccountSelection(event, side) {
+    const button = event.target.closest('button[data-account-id]');
+    if (!button || !game) {
+      return;
+    }
+    if (side === 'source') {
+      elements.fromPlayer.value = button.dataset.accountId;
+    } else {
+      elements.toPlayer.value = button.dataset.accountId;
+    }
+    elements.transactionError.textContent = '';
+    syncTransactionSource();
+    renderAccountPickers();
+  }
+
+  elements.sourceList.addEventListener('click', (event) => handleAccountSelection(event, 'source'));
+  elements.destinationList.addEventListener('click', (event) => handleAccountSelection(event, 'destination'));
+
+  elements.amountShortcuts.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-amount]');
+    if (!button || button.disabled || !game) {
+      return;
+    }
+    elements.transactionAmount.value = button.dataset.amount;
+    elements.transactionError.textContent = '';
+    elements.transactionAmount.focus();
+  });
 
   elements.playersGrid.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-action]');
@@ -280,6 +342,7 @@
     }
     elements.transactionError.textContent = '';
     syncTransactionSource();
+    renderAccountPickers();
     elements.transactionAmount.focus();
     elements.transactionForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
