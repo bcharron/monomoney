@@ -111,24 +111,31 @@
               </div>
             </div>
             <form id="transaction-form" autocomplete="off">
-              <div class="transfer-fields">
-                <label class="field">
-                  <span>From</span>
-                  <select id="from-player" required></select>
-                </label>
-                <div class="transfer-arrow" aria-hidden="true">→</div>
-                <label class="field">
-                  <span>To</span>
-                  <select id="to-player" required></select>
-                </label>
-              </div>
-              <label class="field">
-                <span>Amount</span>
-                <div class="money-input money-input-large">
-                  <span aria-hidden="true">$</span>
-                  <input id="transaction-amount" type="number" min="1" step="1" placeholder="0" inputmode="numeric" required>
+              <input id="from-player" type="hidden">
+              <input id="to-player" type="hidden">
+              <div class="transaction-builder">
+                <fieldset class="account-picker">
+                  <legend>Source</legend>
+                  <div id="source-list" class="account-list"></div>
+                </fieldset>
+                <fieldset class="account-picker">
+                  <legend>Destination</legend>
+                  <div id="destination-list" class="account-list"></div>
+                </fieldset>
+                <div class="amount-picker">
+                  <label class="field">
+                    <span>Amount</span>
+                    <div class="money-input money-input-large">
+                      <span aria-hidden="true">$</span>
+                      <input id="transaction-amount" type="number" min="1" step="1" placeholder="0" inputmode="numeric" required>
+                    </div>
+                  </label>
+                  <div id="amount-shortcuts" class="amount-shortcuts" role="group" aria-label="Quick amounts">
+                    <button class="button button-small button-soft" type="button" data-amount="50">$50</button>
+                    <button class="button button-small button-soft" type="button" data-amount="200">$200</button>
+                  </div>
                 </div>
-              </label>
+              </div>
               <label class="field">
                 <span>Note <em>optional</em></span>
                 <input id="transaction-note" type="text" maxlength="80" placeholder="Rent, tax, property purchase…">

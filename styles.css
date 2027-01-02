@@ -525,7 +525,7 @@ select:focus-visible {
 
 .game-layout {
   display: grid;
-  grid-template-columns: minmax(340px, 0.82fr) minmax(0, 1.18fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
   align-items: start;
   gap: 20px;
 }
@@ -536,16 +536,116 @@ select:focus-visible {
   box-shadow: 0 14px 40px rgba(23, 35, 31, 0.05);
 }
 
-.transfer-fields {
+.transaction-builder {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(148px, 0.62fr);
+  align-items: start;
+  gap: 14px;
+  margin-bottom: 16px;
 }
 
-.transfer-arrow {
-  padding-top: 20px;
-  color: var(--muted);
+.account-picker {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.account-picker legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.account-list {
+  display: grid;
+  gap: 7px;
+  max-height: 238px;
+  padding: 2px;
+  overflow-y: auto;
+}
+
+.account-option {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: left;
+  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.account-option:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.account-option[aria-pressed="true"] {
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(24, 92, 67, 0.08);
+}
+
+.account-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.38;
+}
+
+.account-swatch {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 22px;
+  border-radius: 999px;
+}
+
+.account-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-check {
+  margin-left: auto;
+  color: var(--accent);
+  opacity: 0;
+}
+
+.account-option[aria-pressed="true"] .account-check {
+  opacity: 1;
+}
+
+.amount-picker {
+  min-width: 0;
+}
+
+.amount-picker .field {
+  margin-bottom: 8px;
+}
+
+.amount-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.amount-shortcuts .button {
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+.money-input input[readonly] {
+  color: var(--accent);
+  font-weight: 800;
 }
 
 .ledger-panel {
@@ -826,13 +926,16 @@ footer {
     margin-top: 14px;
   }
 
-  .transfer-fields {
+  .transaction-builder {
     grid-template-columns: 1fr;
-    gap: 0;
   }
 
-  .transfer-arrow {
-    display: none;
+  .account-list {
+    max-height: 190px;
+  }
+
+  .amount-shortcuts {
+    max-width: 220px;
   }
 
   .ledger-heading {
